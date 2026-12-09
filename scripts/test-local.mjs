@@ -177,6 +177,37 @@ try {
   const js = await call("GET", "/app.js");
   check("app script loads", js.status === 200);
 
+  // Board switching contract. The harness speaks HTTP only and
+  // cannot click through the page, so these checks pin the halves
+  // of the contract a browser relies on: the demo banner starts
+  // hidden in the markup, the stylesheet keeps the hidden
+  // attribute authoritative over the banner's flex display rule
+  // (the flex rule on its own kept the banner on screen after
+  // returning to the visitor's own board, which is the bug these
+  // checks guard), the script drives the banner from the viewed
+  // board in one place, and the extract action refuses to create
+  // a meeting while the demo workspace is on screen.
+  check(
+    "demo banner starts hidden in the page",
+    page.text.includes('id="demoBanner" class="demo-banner" hidden'),
+  );
+  check(
+    "stylesheet keeps the hidden attribute authoritative",
+    css.status === 200 &&
+      /\[hidden\]\s*\{[^}]*display:\s*none\s*!important/.test(css.text),
+  );
+  check(
+    "app script drives the banner from the viewed board in one place",
+    js.status === 200 &&
+      js.text.includes("demoBanner.hidden = board !== DEMO_BOARD"),
+  );
+  check(
+    "app script blocks meeting creation in the demo workspace",
+    js.text.includes(
+      "You are viewing the demo workspace, which is read only.",
+    ),
+  );
+
   // ------------------------------------------------------------------
   // Demo workspace: three linked meetings
   // ------------------------------------------------------------------
