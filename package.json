@@ -1,0 +1,1 @@
+{"dependencies":{"@netlify/database":"^2.0.4","openai":"^7.71.0"},"description":"Actioned. Meeting notes in, decisions and tasks out. Built on Netlify Database and Netlify AI Gateway.","engines":{"node":">=20"},"name":"actioned","private":true,"scripts":{"dev":"node scripts/local-server.mjs","test":"node scripts/test-local.mjs"},"type":"module","version":"1.0.0"}
