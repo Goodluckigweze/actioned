@@ -360,6 +360,80 @@ try {
   );
   checkStubHonesty("bare stub output only quotes the notes", bareNotes, bare.data.meeting);
 
+  // Ordinary prose notes: one paragraph, no labels, no section
+  // headers. The stub must still split the note into its sentences
+  // and find the decision, the owned action and the open question,
+  // instead of quoting the whole paragraph as one decision.
+  const proseNotes =
+    "We decided to move the weekly meeting to Tuesday mornings. " +
+    "Jon to share the updated project plan by Friday 11 December. " +
+    "Should we move the client review to January?";
+  const prose = await call("POST", "/api/extract", {
+    board: "prose-board",
+    notes: proseNotes,
+  });
+  check("prose extraction returns 201", prose.status === 201, JSON.stringify(prose.data));
+  const proseMeeting = prose.data.meeting;
+  check(
+    "prose decision is the Tuesday sentence alone",
+    proseMeeting.decisions.length === 1 &&
+      proseMeeting.decisions[0].includes(
+        "move the weekly meeting to Tuesday mornings",
+      ),
+    JSON.stringify(proseMeeting.decisions),
+  );
+  check(
+    "prose action carries owner Jon and the Friday date",
+    proseMeeting.tasks.length === 1 &&
+      proseMeeting.tasks[0].owner === "Jon" &&
+      proseMeeting.tasks[0].due === "Friday 11 December" &&
+      proseMeeting.tasks[0].text.includes("share the updated project plan"),
+    JSON.stringify(proseMeeting.tasks),
+  );
+  check(
+    "prose question stays open",
+    proseMeeting.questions.length === 1 &&
+      proseMeeting.questions[0].includes("client review to January"),
+    JSON.stringify(proseMeeting.questions),
+  );
+  checkStubHonesty("prose stub output only quotes the notes", proseNotes, proseMeeting);
+
+  // The same content with explicit labels. The labels steer the
+  // buckets, and a label word must never leak into the output as an
+  // owner (the old stub returned an action owned by "Decision").
+  const labelledNotes =
+    "Decision: We decided to move the weekly meeting to Tuesday mornings. " +
+    "Action: Jon to share the updated project plan by Friday 11 December. " +
+    "Question: Should we move the client review to January?";
+  const labelled = await call("POST", "/api/extract", {
+    board: "prose-board",
+    notes: labelledNotes,
+  });
+  check("labelled extraction returns 201", labelled.status === 201, JSON.stringify(labelled.data));
+  const labelledMeeting = labelled.data.meeting;
+  check(
+    "labelled decision is the Tuesday sentence alone",
+    labelledMeeting.decisions.length === 1 &&
+      labelledMeeting.decisions[0].includes(
+        "move the weekly meeting to Tuesday mornings",
+      ),
+    JSON.stringify(labelledMeeting.decisions),
+  );
+  check(
+    "labelled action keeps owner Jon, not the label",
+    labelledMeeting.tasks.length === 1 &&
+      labelledMeeting.tasks[0].owner === "Jon" &&
+      labelledMeeting.tasks[0].due === "Friday 11 December",
+    JSON.stringify(labelledMeeting.tasks),
+  );
+  check(
+    "labelled question stays open",
+    labelledMeeting.questions.length === 1 &&
+      labelledMeeting.questions[0].includes("client review to January"),
+    JSON.stringify(labelledMeeting.questions),
+  );
+  checkStubHonesty("labelled stub output only quotes the notes", labelledNotes, labelledMeeting);
+
   // Validation rejections
   const emptyNotes = await call("POST", "/api/extract", {
     board: BOARD,
