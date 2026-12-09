@@ -27,6 +27,14 @@ function getBoardId() {
 const ownBoard = getBoardId();
 let viewBoard = ownBoard;
 
+// The one place the viewed board changes. The demo banner follows
+// the board from here, so the banner on screen and the board under
+// it can never disagree.
+function setViewBoard(board) {
+  viewBoard = board;
+  demoBanner.hidden = board !== DEMO_BOARD;
+}
+
 const messageEl = document.getElementById("message");
 const demoBanner = document.getElementById("demoBanner");
 const exitDemoBtn = document.getElementById("exitDemoBtn");
@@ -682,19 +690,21 @@ notesInput.addEventListener("input", () => {
 
 extractBtn.addEventListener("click", async () => {
   clearMessage();
+  if (viewBoard === DEMO_BOARD) {
+    showMessage(
+      "You are viewing the demo workspace, which is read only. Return to your board to add your own meetings.",
+    );
+    return;
+  }
   extractBtn.disabled = true;
   extractBtn.textContent = "Reading the notes...";
   try {
     const data = await api("POST", "/api/extract", {
-      board: ownBoard,
+      board: viewBoard,
       notes: notesInput.value,
     });
     notesInput.value = "";
     charCountEl.textContent = `0 / ${NOTES_LIMIT.toLocaleString("en-GB")} characters`;
-    if (viewBoard !== ownBoard) {
-      viewBoard = ownBoard;
-      demoBanner.hidden = true;
-    }
     renderMeeting(data.meeting);
     refreshWorkspaceQuiet();
   } catch (error) {
@@ -711,8 +721,7 @@ demoBtn.addEventListener("click", async () => {
   demoBtn.textContent = "Loading...";
   try {
     const data = await api("POST", "/api/demo");
-    viewBoard = DEMO_BOARD;
-    demoBanner.hidden = false;
+    setViewBoard(DEMO_BOARD);
     renderBoard(data.meetings);
     renderWorkspace(data.workspace);
     document
@@ -727,8 +736,7 @@ demoBtn.addEventListener("click", async () => {
 });
 
 exitDemoBtn.addEventListener("click", () => {
-  viewBoard = ownBoard;
-  demoBanner.hidden = true;
+  setViewBoard(ownBoard);
   showBoard();
 });
 
