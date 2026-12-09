@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Actioned: meeting notes in, decisions and actions out</title>
+    <meta
+      name="description"
+      content="Paste the notes of a meeting and Actioned extracts the decisions and the action items, with owners and deadlines exactly as stated, then keeps track of what gets done."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="wordmark">Actioned</div>
+        <p class="tagline">Notes in. Decisions and actions out.</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="intro">
+        <h1>Every meeting ends with a list. Make it a good one.</h1>
+        <p class="lede">
+          Paste the notes of a meeting and Actioned reads them for you: the
+          decisions that were made, and the actions that were promised, each
+          with its owner and its deadline copied exactly as the notes state
+          them. Nothing is invented. If the notes name nobody, the action
+          says Unassigned. Then tick actions off as they get done, and the
+          board keeps score.
+        </p>
+      </section>
+
+      <div id="message" class="message" role="alert" hidden></div>
+
+      <div id="demoBanner" class="demo-banner" hidden>
+        <p>
+          You are viewing the demo workspace: three linked meetings from
+          one project, three weeks apart. Your own board is untouched.
+        </p>
+        <button id="exitDemoBtn" class="btn btn-secondary btn-small" type="button">
+          Return to my board
+        </button>
+      </div>
+
+      <section id="boardView">
+        <section id="workspaceSection" class="workspace" hidden>
+          <div class="ws-head">
+            <h2>Workspace</h2>
+            <p class="ws-sub">Across every meeting on this board.</p>
+          </div>
+          <div id="wsStats" class="stat-strip"></div>
+          <div class="ws-grid">
+            <section class="panel ws-panel" aria-labelledby="dueWatchHeading">
+              <h3 id="dueWatchHeading">Due watch</h3>
+              <div id="dueWatch"></div>
+            </section>
+            <section class="panel ws-panel" aria-labelledby="decisionsLogHeading">
+              <h3 id="decisionsLogHeading">Decisions log</h3>
+              <div id="decisionsLog"></div>
+            </section>
+            <section class="panel ws-panel" aria-labelledby="ownersHeading">
+              <h3 id="ownersHeading">Owners</h3>
+              <div id="ownersList"></div>
+            </section>
+          </div>
+        </section>
+
+        <div class="layout">
+          <section class="panel composer" aria-labelledby="composerHeading">
+            <h2 id="composerHeading">New meeting</h2>
+            <label class="field-label" for="notesInput">Meeting notes</label>
+            <textarea
+              id="notesInput"
+              rows="11"
+              placeholder="Paste or type the notes here. One action per line works best, in the form: Amara to send the report by Friday."
+            ></textarea>
+            <div class="composer-row">
+              <span id="charCount" class="char-count">0 / 12,000 characters</span>
+            </div>
+            <div class="composer-actions">
+              <button id="extractBtn" class="btn btn-primary" type="button">
+                Extract decisions and actions
+              </button>
+              <button id="demoBtn" class="btn btn-secondary" type="button">
+                Load the demo workspace
+              </button>
+            </div>
+            <p class="hint">
+              Owners and deadlines are copied from your notes word for word.
+              Anything the notes leave out is marked as such, never guessed.
+              New here? The demo workspace shows three linked meetings from
+              one project, so you can see the board, the decisions log and
+              the due watch working together in under two minutes.
+            </p>
+          </section>
+
+          <section class="board" aria-labelledby="boardHeading">
+            <h2 id="boardHeading">Your board</h2>
+            <div id="boardEmpty" class="empty-state">
+              <p class="empty-title">No meetings yet.</p>
+              <p>
+                Paste the notes from your last meeting and extract them, or
+                load the demo workspace to see the whole product working
+                in under two minutes.
+              </p>
+            </div>
+            <div id="meetingList" class="meeting-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="meetingView" hidden>
+        <button id="backBtn" class="btn btn-ghost" type="button">
+          Back to the board
+        </button>
+        <div id="meetingDetail"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Actioned stores your meetings in Netlify Database under a private
+          board id kept in this browser, and reads your notes through
+          Netlify AI Gateway. There are no accounts and nothing is shared.
+          Use a different browser and you get a fresh board.
+        </p>
+      </div>
+    </footer>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
