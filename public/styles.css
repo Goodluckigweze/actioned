@@ -29,6 +29,14 @@
   box-sizing: border-box;
 }
 
+/* The hidden attribute always wins. Component rules set display on
+   elements that are also shown and hidden with the attribute (the
+   demo banner is a flex row), and a component display rule would
+   otherwise keep such an element on screen when it should be gone. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--paper);
